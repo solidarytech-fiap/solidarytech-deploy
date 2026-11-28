@@ -5,6 +5,9 @@ global:
 server:
   service:
     type: LoadBalancer
+    annotations:
+      # FinOps: tags obrigatorias no ELB criado pelo Kubernetes.
+      service.beta.kubernetes.io/aws-load-balancer-additional-resource-tags: "Project=SolidaryTech,Environment=Production,CostCenter=NGO-Core,ManagedBy=ArgoCD,Service=argocd"
   resources:
     requests: { cpu: 50m, memory: 128Mi }
     limits: { memory: 256Mi }

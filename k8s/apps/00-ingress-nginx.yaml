@@ -21,6 +21,10 @@ spec:
           replicaCount: 2
           service:
             type: LoadBalancer
+            annotations:
+              # FinOps: o ELB e criado pelo Kubernetes (fora do Terraform);
+              # esta anotacao aplica as tags obrigatorias no recurso da AWS.
+              service.beta.kubernetes.io/aws-load-balancer-additional-resource-tags: "Project=SolidaryTech,Environment=Production,CostCenter=NGO-Core,ManagedBy=ArgoCD,Service=ingress-nginx"
           config:
             # Logs de acesso em JSON (Loki) com latencia upstream.
             log-format-escape-json: "true"
