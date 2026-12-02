@@ -3,7 +3,7 @@ kind: ConfigMap
 metadata:
   name: dashboard-golden-signals
   labels:
-    grafana_dashboard: "1"
+    grafana_dashboard: '1'
   annotations:
     grafana_folder: SolidaryTech
 data:
@@ -170,7 +170,7 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "sum by (service) (rate(http_requests_total{service=~\"$service\",route!=\"/admin/chaos\",code=~\"5..\"}[1m])) / clamp_min(sum by (service) (rate(http_requests_total{service=~\"$service\",route!=\"/admin/chaos\"}[1m])), 1e-9)",
+              "expr": "(sum by (service) (rate(http_requests_total{service=~\"$service\",route!=\"/admin/chaos\",code=~\"5..\"}[1m])) or sum by (service) (rate(http_requests_total{service=~\"$service\",route!=\"/admin/chaos\"}[1m])) * 0) / clamp_min(sum by (service) (rate(http_requests_total{service=~\"$service\",route!=\"/admin/chaos\"}[1m])), 1e-9)",
               "legendFormat": "{{service}}",
               "datasource": {
                 "type": "prometheus",
