@@ -16,6 +16,12 @@ spec:
     targetRevision: 8.0.0
     helm:
       releaseName: velero
+      # Nome do bucket vem do SSM, descoberto na hora.
+      # O workflow argocd-install.yml aplica o parameter via:
+      #   kubectl -n argocd patch application velero --type merge
+      #     -p '{"spec":{"source":{"helm":{"parameters":
+      #          [{"name":"configuration.backupStorageLocation[0].bucket","value":"<nome>"}]}}}}'
+      # Placeholder no values so para o helm template local. Em runtime o patch sobrescreve.
       values: |
         initContainers:
           - name: velero-plugin-for-aws
@@ -36,7 +42,7 @@ spec:
           backupStorageLocation:
             - name: default
               provider: aws
-              bucket: solidarytech-dr-backups-211125582187
+              bucket: placeholder-set-by-argocd-install # sobrescrito pelo workflow argocd-install.yml a partir do SSM
               prefix: velero
               default: true
               config:

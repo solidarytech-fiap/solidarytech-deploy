@@ -48,6 +48,24 @@ jobs:
       - name: Aplicar App-of-Apps (root)
         run: kubectl apply -f k8s/root-app.yaml
 
+      - name: Parametrizar Velero com o bucket de DR (do SSM)
+        run: |
+          # O nome do bucket depende da conta ativa; nao pode ficar fixo no Git.
+          # O Terraform platform grava /solidarytech/prod/config/dr; aqui lemos
+          # BACKUP_BUCKET e aplicamos como parameter da Application velero.
+          BUCKET=$(aws ssm get-parameter --name /solidarytech/prod/config/dr \
+            --query 'Parameter.Value' --output text | jq -r .BACKUP_BUCKET)
+          echo "velero bucket: $BUCKET"
+          # Espera o root App-of-Apps criar a Application velero (sync inicial).
+          for _ in $(seq 1 30); do
+            kubectl -n argocd get application velero >/dev/null 2>&1 && break
+            sleep 10
+          done
+          kubectl -n argocd patch application velero --type merge -p "$(jq -nc \
+            --arg b "$BUCKET" '{spec:{source:{helm:{parameters:[
+              {name:"configuration.backupStorageLocation[0].bucket",value:$b}
+            ]}}}}')"
+
       - name: Aguardar Applications (ate 20 min)
         run: |
           for i in $(seq 1 40); do
@@ -58,6 +76,17 @@ jobs:
             [ "$pending" = "0" ] && { echo "Todas as Applications Healthy"; break; }
             echo "--- aguardando $pending Applications (tentativa $i/40)"; sleep 30
           done
+
+      - name: Disparar primeiro build dos 3 servicos (encadeamento)
+        env:
+          GH_TOKEN: ${{ secrets.GITOPS_TOKEN }}
+        run: |
+          # Em toda sessao o ECR comeca vazio; sem este passo os pods ficam
+          # em ImagePullBackOff ate alguem disparar manualmente os pipelines.
+          for s in ngo-service donation-service volunteer-service; do
+            gh workflow run $s.yml -R solidarytech-fiap/solidarytech-app
+          done
+          echo "pipelines disparados em solidarytech-fiap/solidarytech-app"
 
       - name: Resumo (URLs)
         if: always()

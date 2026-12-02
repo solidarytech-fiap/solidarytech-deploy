@@ -35,13 +35,18 @@ patches:
           limits: { cpu: 300m, memory: 256Mi }
 
 # Atualizado automaticamente pelo CI (reusable-gitops.yml) com o SHA do commit.
+# Reescrito pelo reusable-gitops.yml no primeiro build de cada servico:
+# newName vira <conta-atual>.dkr.ecr.us-east-1.amazonaws.com/<servico>,
+# newTag vira o commit SHA. Os placeholders abaixo so sao usados em
+# 'kustomize build' local, e os pods ficam em ImagePullBackOff ate o
+# primeiro CI rodar (passo 3 do DEPLOY.md).
 images:
   - name: donation-service
-    newName: 211125582187.dkr.ecr.us-east-1.amazonaws.com/donation-service
-    newTag: bootstrap
+    newName: placeholder.dkr.ecr.us-east-1.amazonaws.com/donation-service
+    newTag: placeholder
   - name: ngo-service
-    newName: 211125582187.dkr.ecr.us-east-1.amazonaws.com/ngo-service
-    newTag: bootstrap
+    newName: placeholder.dkr.ecr.us-east-1.amazonaws.com/ngo-service
+    newTag: placeholder
   - name: volunteer-service
-    newName: 211125582187.dkr.ecr.us-east-1.amazonaws.com/volunteer-service
-    newTag: bootstrap
+    newName: placeholder.dkr.ecr.us-east-1.amazonaws.com/volunteer-service
+    newTag: placeholder
