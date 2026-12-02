@@ -60,11 +60,21 @@ spec:
           labels: { severity: warning }
           annotations:
             summary: "{{ $labels.container }} usando mais de 90% do limite de memoria (risco de OOMKill / revisar rightsizing)"
-        - alert: DRBackupJobFailed
-          expr: kube_job_status_failed{namespace="solidarytech",job_name=~"pg-dump-.*"} > 0
+        # Alerta pelo RPO (tempo desde o ultimo backup bem-sucedido), nao por
+        # "existe Job com falha": o Kubernetes guarda as ultimas falhas no
+        # historico e o alerta antigo ficaria disparado para sempre.
+        # donation: CronJob a cada 15 min, RPO cross-region 15 min -> alerta
+        # apos 2 ciclos perdidos (30 min). ngo: CronJob de hora em hora -> 2h.
+        - alert: DRBackupRPOAtRisk
+          expr: |
+            (time() - kube_cronjob_status_last_successful_time{namespace="solidarytech",cronjob="pg-dump-donation"}) > 1800
+            or
+            (time() - kube_cronjob_status_last_successful_time{namespace="solidarytech",cronjob="pg-dump-ngo"}) > 7200
+          for: 5m
           labels: { severity: warning }
           annotations:
-            summary: "Backup logico {{ $labels.job_name }} falhou - RPO em risco"
+            summary: "Sem backup bem-sucedido de {{ $labels.cronjob }} ha {{ $value | humanizeDuration }} - RPO do PCN em risco"
+            runbook_url: https://github.com/solidarytech-fiap/solidarytech-app/blob/main/docs/pcn.md
         - alert: VeleroBackupFailed
           expr: increase(velero_backup_failure_total[2h]) > 0
           labels: { severity: warning }
