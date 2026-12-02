@@ -1,7 +1,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ../../base
+- ../../base
 
 # ------------------------------------------------------------------
 # FinOps - Rightsizing (via GitOps)
@@ -12,27 +12,33 @@ resources:
 # Regra: request = p95 de uso em 7 dias x 1.3 ; limit memoria = pico x 1.5
 # ------------------------------------------------------------------
 patches:
-  - target: { kind: Deployment, name: donation-service }
-    patch: |-
-      - op: replace
-        path: /spec/template/spec/containers/0/resources
-        value:
-          requests: { cpu: 50m, memory: 48Mi }
-          limits: { cpu: 300m, memory: 128Mi }
-  - target: { kind: Deployment, name: ngo-service }
-    patch: |-
-      - op: replace
-        path: /spec/template/spec/containers/0/resources
-        value:
-          requests: { cpu: 30m, memory: 128Mi }
-          limits: { cpu: 300m, memory: 256Mi }
-  - target: { kind: Deployment, name: volunteer-service }
-    patch: |-
-      - op: replace
-        path: /spec/template/spec/containers/0/resources
-        value:
-          requests: { cpu: 30m, memory: 128Mi }
-          limits: { cpu: 300m, memory: 256Mi }
+- patch: |-
+    - op: replace
+      path: /spec/template/spec/containers/0/resources
+      value:
+        requests: { cpu: 50m, memory: 48Mi }
+        limits: { cpu: 300m, memory: 128Mi }
+  target:
+    kind: Deployment
+    name: donation-service
+- patch: |-
+    - op: replace
+      path: /spec/template/spec/containers/0/resources
+      value:
+        requests: { cpu: 30m, memory: 128Mi }
+        limits: { cpu: 300m, memory: 256Mi }
+  target:
+    kind: Deployment
+    name: ngo-service
+- patch: |-
+    - op: replace
+      path: /spec/template/spec/containers/0/resources
+      value:
+        requests: { cpu: 30m, memory: 128Mi }
+        limits: { cpu: 300m, memory: 256Mi }
+  target:
+    kind: Deployment
+    name: volunteer-service
 
 # Atualizado automaticamente pelo CI (reusable-gitops.yml) com o SHA do commit.
 # Reescrito pelo reusable-gitops.yml no primeiro build de cada servico:
@@ -41,12 +47,12 @@ patches:
 # 'kustomize build' local, e os pods ficam em ImagePullBackOff ate o
 # primeiro CI rodar (passo 3 do DEPLOY.md).
 images:
-  - name: donation-service
-    newName: placeholder.dkr.ecr.us-east-1.amazonaws.com/donation-service
-    newTag: placeholder
-  - name: ngo-service
-    newName: placeholder.dkr.ecr.us-east-1.amazonaws.com/ngo-service
-    newTag: placeholder
-  - name: volunteer-service
-    newName: placeholder.dkr.ecr.us-east-1.amazonaws.com/volunteer-service
-    newTag: placeholder
+- name: donation-service
+  newName: placeholder.dkr.ecr.us-east-1.amazonaws.com/donation-service
+  newTag: placeholder
+- name: ngo-service
+  newName: placeholder.dkr.ecr.us-east-1.amazonaws.com/ngo-service
+  newTag: placeholder
+- name: volunteer-service
+  newName: 142190180974.dkr.ecr.us-east-1.amazonaws.com/volunteer-service
+  newTag: 2a58ce64d55ebcad5a16a52583123d3fe4baca2b
