@@ -55,4 +55,4 @@ images:
   newTag: 9952248b5e5c1e0757f8f07e2269dae21bf40d8d
 - name: volunteer-service
   newName: 142190180974.dkr.ecr.us-east-1.amazonaws.com/volunteer-service
-  newTag: 2a58ce64d55ebcad5a16a52583123d3fe4baca2b
+  newTag: 377a1ecd13b5e6a5e79d9ca0c52efb3fcef61ac5
