@@ -52,6 +52,10 @@ spec:
               - name: "null"
         grafana:
           enabled: true
+          # O default do chart (scrapeTimeout 30s) e maior que o scrapeInterval
+          # de 15s do Prometheus; o operator rejeitava o ServiceMonitor.
+          serviceMonitor:
+            scrapeTimeout: 10s
           admin:
             existingSecret: grafana-admin # External Secrets <- SSM
             userKey: admin-user
