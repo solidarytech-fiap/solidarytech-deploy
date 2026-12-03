@@ -49,7 +49,7 @@ patches:
 images:
 - name: donation-service
   newName: 142190180974.dkr.ecr.us-east-1.amazonaws.com/donation-service
-  newTag: 2a58ce64d55ebcad5a16a52583123d3fe4baca2b
+  newTag: 377a1ecd13b5e6a5e79d9ca0c52efb3fcef61ac5
 - name: ngo-service
   newName: 142190180974.dkr.ecr.us-east-1.amazonaws.com/ngo-service
   newTag: 377a1ecd13b5e6a5e79d9ca0c52efb3fcef61ac5
