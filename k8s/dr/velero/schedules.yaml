@@ -15,7 +15,8 @@ spec:
     includedNamespaces: [solidarytech]
     snapshotVolumes: false
     ttl: 72h0m0s
-    labelSelector: {}
+    # Sem labelSelector: um seletor vazio ({}) vira o texto "<none>" no Velero,
+    # que falha ao ler de volta, e todas as listagens do backup davam erro.
 ---
 apiVersion: velero.io/v1
 kind: Schedule
